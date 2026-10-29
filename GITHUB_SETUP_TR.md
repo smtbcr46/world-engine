@@ -20,6 +20,12 @@
 
 Resmî Playwright seccomp profili `chroot` sistem çağrısına yalnız `CAP_SYS_CHROOT` etkinse izin verir. Önceki `--cap-drop=ALL` yapılandırması bu tek gerekli capability'yi de kaldırmıştı. CI artık `--cap-drop=ALL --cap-add=SYS_CHROOT` kullanır. `chromiumSandbox:true`, resmî seccomp profili, `no-new-privileges`, non-root kullanıcı, `--pids-limit`, diğer capability'lerin bırakılması ve `SYS_ADMIN` yasağı korunmuştur. Bu, Chromium sandbox'unu kapatmaz; yalnız ona gerekli dar yetkiyi sağlar. Yeni yapılandırma henüz GitHub'da çalıştırılıp doğrulanmadı.
 
+## Dördüncü CI çalışması (40939151382) — Görüntü yakalama tanılaması
+
+Dördüncü çalışmada 416/416 uygulama testi, TypeScript, production/QA build, GLB yapısal kontrolleri ve Chromium smoke testinin tamamı geçti. Chromium ve gerçek production sahnesi açıldı ancak ilk eski şehir ekran görüntüsü `page.screenshot: Timeout 90000ms exceeded` hatasıyla tamamlanamadı. Bu, renderın görsel olarak doğrulandığı anlamına gelmez; FINAL üretilmedi.
+
+Test tarayıcısı, Playwright'ın resmî olarak desteklediği `channel: 'chromium'` yeni headless moduna geçirildi. Bu mod ayrı headless shell yerine gerçek Chromium tarayıcısını kullanır. `chromiumSandbox:true`, `CAP_SYS_CHROOT` ile sınırlı yetki, seccomp ve `no-new-privileges` korunur. Ekran görüntüsü doğrulaması, GLB kontrolleri ve FINAL engelleme kriterleri değiştirilmedi. Bu düzenlemenin etkisi henüz GitHub Actions üzerinde doğrulanmadı.
+
 ## Yürütme ve izolasyon
 
 GitHub-hosted Ubuntu 22.04 runner Docker'ı çalıştırır. Yerel imaj varsa tekrar çekmez; yoksa yalnız `mcr.microsoft.com/playwright:v1.64.1-noble` imajını bir kez çeker. İmaj ID/digest'i kanıtlara yazılır. Etiket bulunamazsa başka sürüme geçmez. Playwright paket sürümü lock'ta ve çalışma zamanında tam 1.64.1 olmalıdır.

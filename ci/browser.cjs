@@ -61,7 +61,7 @@ function instrument(p){
   assert(process.getuid()!==0,'Chromium must run as non-root');
   report.environment={uid:process.getuid(),node:process.version,playwright:'1.64.1',executable:chromium.executablePath(),sandbox:true,requestedRenderer:'SwiftShader software WebGL; explicit opt-in, browser sandbox remains enabled'};
   // Playwright defaults disable sandbox; explicitly enable it. Do not add --no-sandbox.
-  browser=await chromium.launch({headless:true,chromiumSandbox:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});report.environment.chromium=browser.version();
+  browser=await chromium.launch({channel:'chromium',headless:true,chromiumSandbox:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});report.environment.browserMode='chromium-new-headless';report.environment.chromium=browser.version();
   page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});page.setDefaultTimeout(90000);instrument(page);
   await check('smoke',async()=>{await page.goto('data:text/html,<title>WE25 smoke</title>');assert.equal(await page.title(),'WE25 smoke');});
   await server('dist',4741);await server('dist-qa',4742);

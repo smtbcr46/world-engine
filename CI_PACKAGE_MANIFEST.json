@@ -9,8 +9,8 @@
     },
     {
       "path": "GITHUB_SETUP_TR.md",
-      "bytes": 10757,
-      "sha256": "153a598642664b0535dfdbdc07e0decfe1b0fef84fa1fe9cec39a8187d9300a9"
+      "bytes": 11710,
+      "sha256": "2a11bf182b2ccb8b98b9b3b49669a5c0864dddb144c877b659bdd3317fa13bdf"
     },
     {
       "path": "LOCAL_GLB_STRUCTURAL.json",
@@ -34,8 +34,8 @@
     },
     {
       "path": "ci/browser.cjs",
-      "bytes": 21335,
-      "sha256": "04a870e6d5c13e46151459afb88358db382f603fd050fdf4e28f614d35362494"
+      "bytes": 21409,
+      "sha256": "d9edf81a0305df3ecd1f67179694907e693352aa9486db784d165e8344320bba"
     },
     {
       "path": "ci/expected.mjs",
@@ -99,5 +99,13 @@
     "reason": "Chromium sys_chroot failed under --cap-drop=ALL",
     "capabilities": "--cap-drop=ALL --cap-add=SYS_CHROOT",
     "sandboxPreserved": true
+  },
+  "chromiumScreenshotModeChange": {
+    "run": 40939151382,
+    "problem": "Initial real UI screenshot timed out after 90 seconds with headless shell",
+    "newChannel": "chromium",
+    "authenticBrowserScreenshotsRequired": true,
+    "sourceUntouched": true,
+    "testedOnGithub": false
   }
 }
