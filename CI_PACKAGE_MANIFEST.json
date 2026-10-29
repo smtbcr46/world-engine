@@ -34,8 +34,8 @@
     },
     {
       "path": "ci/browser.cjs",
-      "bytes": 21337,
-      "sha256": "471f5766af6007889073dc1c05d3f5ac4b2fd729d8c85837239f349ca0d4ea75"
+      "bytes": 21335,
+      "sha256": "04a870e6d5c13e46151459afb88358db382f603fd050fdf4e28f614d35362494"
     },
     {
       "path": "ci/expected.mjs",
@@ -91,5 +91,6 @@
   "repositoryAdaptation": "Two original ZIP assets remain in private Release; two hash-pinned reports are read from reference-inputs/; failure logs printed in Actions without changing test gates",
   "originalCiPackageUnmodified": true,
   "diagnosticReporting": true,
-  "browserDiagnosticReporting": true
+  "browserDiagnosticReporting": true,
+  "ciOnlyGltfUrlAssertionFix": true
 }
