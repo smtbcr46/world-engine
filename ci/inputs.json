@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "name": "WORLD-ENGINE_WE-02.4_STREETSCAPE-RENDER-OPTIMIZATION_v2.4.0.zip",
+      "sha256": "43e0b4d98797187c7fb045f379408b833861e99a6623ef6583b0f188d39474b1",
+      "bytes": 426742773
+    },
+    {
+      "name": "WORLD-ENGINE_WE-02.5_VALIDATION-CHECKPOINT_NOT-FINAL.zip",
+      "sha256": "d24c9edc0daf164f837a01243921702b4683395d51787f41056b0045857e556a",
+      "bytes": 19742259
+    },
+    {
+      "name": "WE25_VALIDATION_REPORT.md",
+      "sha256": "25c87b494244fbf72f03d06e039ad8cf70fae6689c3a131648d18ca4e3745404",
+      "bytes": 4489
+    },
+    {
+      "name": "WE25_DOCKER_RECOVERY_HANDOVER_v2.5.3.md",
+      "sha256": "1ef4996f30c5f686a4fa822f3375ae92a99947c622c1d4cfcbb3a45f7b7b8012",
+      "bytes": 7370
+    }
+  ]
+}

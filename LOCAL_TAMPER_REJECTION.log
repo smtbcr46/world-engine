@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/b33a8391e8ec/ci-package/ci/merge.py", line 76, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/workspace/scratch/b33a8391e8ec/ci-package/ci/merge.py", line 46, in main
+    if p.stat().st_size!=item['bytes'] or sha(p)!=item['sha256']: raise ValueError('Input hash mismatch: '+p.name)
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Input hash mismatch: WE25_VALIDATION_REPORT.md

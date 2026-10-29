@@ -1,0 +1,91 @@
+{
+  "packageVersion": "2.5.4",
+  "githubActionsExecuted": false,
+  "files": [
+    {
+      "path": ".github/workflows/we25-final.yml",
+      "bytes": 4612,
+      "sha256": "e833d20e686452ad87f954b6a7eddf9e0365136aa0426beff030e266928ba391"
+    },
+    {
+      "path": "GITHUB_SETUP_TR.md",
+      "bytes": 9559,
+      "sha256": "f7884c3ed0be532e1e88c6a330ee31732d45ff6c4e6c958f71689cabc154268d"
+    },
+    {
+      "path": "LOCAL_GLB_STRUCTURAL.json",
+      "bytes": 545,
+      "sha256": "c7faa891bb2bd919415d25fab0e89dca4dccf8970440a5b864bb2360bf83c09b"
+    },
+    {
+      "path": "LOCAL_TAMPER_REJECTION.log",
+      "bytes": 564,
+      "sha256": "b6192a8cb1b20e2e872a7db4be361a8a4aaa5e36b81bbc35de368139167351a4"
+    },
+    {
+      "path": "LOCAL_TOOLING_TESTS.log",
+      "bytes": 1409,
+      "sha256": "4be1072ee68c902dd38417bde324b9b6a849658f8760f5433717abeadc3f7a9d"
+    },
+    {
+      "path": "LOCAL_VERIFICATION.md",
+      "bytes": 2723,
+      "sha256": "26bad11239a979dd0b1ce62186679e782b87eb20c2265364a4bd487e90a84a47"
+    },
+    {
+      "path": "ci/browser.cjs",
+      "bytes": 21337,
+      "sha256": "471f5766af6007889073dc1c05d3f5ac4b2fd729d8c85837239f349ca0d4ea75"
+    },
+    {
+      "path": "ci/expected.mjs",
+      "bytes": 1707,
+      "sha256": "7fc4152a1aaf429da35068a3e9a7a149cc42c45e8b0fbee06c1489aaeaca4d63"
+    },
+    {
+      "path": "ci/finalize.py",
+      "bytes": 7390,
+      "sha256": "3408e989acef094c5f01429696193f86d5fb82557a0b55bd81989c102ccb3b9c"
+    },
+    {
+      "path": "ci/glb.py",
+      "bytes": 2211,
+      "sha256": "91e1e85bd2a2eaf79ed7f43c5d6e10d3d07e6cff0c5aa72e0286f7e943f01f89"
+    },
+    {
+      "path": "ci/inputs.json",
+      "bytes": 752,
+      "sha256": "3cb50c6c96a85c961861ce93c010eaedb4d3e143624a1ee137a1db26e6f4273d"
+    },
+    {
+      "path": "ci/merge.py",
+      "bytes": 4012,
+      "sha256": "f799b7137568f9d53d44bc98c3e31cc37edfe6fc776c3e064ef3e352fbe06d45"
+    },
+    {
+      "path": "ci/run.cjs",
+      "bytes": 2054,
+      "sha256": "df7672d362c3f308591d21ac7d62ec546fe9365d76a149b869706ce9479db15b"
+    },
+    {
+      "path": "ci/summary.py",
+      "bytes": 881,
+      "sha256": "31081b5637f61806161da38467cacf934c303c2c4675a26dea23cca19fbc1776"
+    },
+    {
+      "path": "ci/test_tooling.py",
+      "bytes": 4775,
+      "sha256": "d420ae257d487ba8f59bf5edbdd670c65bb1da0a9c7e3818260fa2e2a96cc1a5"
+    },
+    {
+      "path": "reference-inputs/WE25_DOCKER_RECOVERY_HANDOVER_v2.5.3.md",
+      "bytes": 7370,
+      "sha256": "1ef4996f30c5f686a4fa822f3375ae92a99947c622c1d4cfcbb3a45f7b7b8012"
+    },
+    {
+      "path": "reference-inputs/WE25_VALIDATION_REPORT.md",
+      "bytes": 4489,
+      "sha256": "25c87b494244fbf72f03d06e039ad8cf70fae6689c3a131648d18ca4e3745404"
+    }
+  ]
+}

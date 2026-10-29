@@ -1,0 +1,105 @@
+name: WE-02.5 Final validation
+on:
+  workflow_dispatch:
+    inputs:
+      source_release_tag:
+        description: Same private repository Release tag containing all four pinned inputs
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: we25-validation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Fetch hash-pinned inputs from private Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_TAG: ${{ inputs.source_release_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p inputs bootstrap-evidence
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = true
+          python3 - <<'PY' 2>&1 | tee bootstrap-evidence/download.log
+          import os,re,subprocess,json
+          tag=os.environ['SOURCE_TAG']
+          if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]{0,127}',tag): raise ValueError('Invalid tag')
+          for item in json.load(open('ci/inputs.json'))['files']:
+              subprocess.run(['gh','release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],'--pattern',item['name'],'--dir','inputs'],check=True)
+          PY
+          python3 ci/merge.py inputs run 2>&1 | tee bootstrap-evidence/merge.log
+      - name: Resolve official image and sandbox profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=mcr.microsoft.com/playwright:v1.64.1-noble
+          if ! docker image inspect "$image" >/dev/null 2>&1; then
+            docker pull "$image" 2>&1 | tee bootstrap-evidence/image-pull.log
+          fi
+          docker image inspect "$image" > bootstrap-evidence/image.json
+          # Official Playwright seccomp profile; exact same version as the image/package.
+          # No unconfined profile, privileged mode, host IPC, host network, or SYS_ADMIN.
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            'repos/microsoft/playwright/contents/utils/docker/seccomp_profile.json?ref=v1.64.1' \
+            > bootstrap-evidence/seccomp_profile.json
+          python3 - <<'PY'
+          import json
+          p=json.load(open('bootstrap-evidence/seccomp_profile.json'))
+          assert p['defaultAction'] != 'SCMP_ACT_ALLOW' and p['syscalls']
+          PY
+          sha256sum bootstrap-evidence/seccomp_profile.json > bootstrap-evidence/seccomp.sha256
+      - name: Validate in preinstalled Chromium image and package only on success
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p run/evidence run/home
+          cp bootstrap-evidence/* run/evidence/
+          docker run --rm --init --user "$(id -u):$(id -g)" \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --security-opt "seccomp=$GITHUB_WORKSPACE/bootstrap-evidence/seccomp_profile.json" \
+            --shm-size=2g --pids-limit=512 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/ci,dst=/ci,readonly" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/run,dst=/output" \
+            --env HOME=/output/home --env CI=true \
+            --env PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+            --env PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+            --env WE_EVIDENCE=/output/evidence \
+            --workdir /output/work \
+            mcr.microsoft.com/playwright:v1.64.1-noble \
+            node /ci/run.cjs 2>&1 | tee bootstrap-evidence/container.log
+      - name: Publish validation summary
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: python3 ci/summary.py
+      - name: Upload evidence including failed runs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: WE25-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            bootstrap-evidence/
+            run/evidence/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload verified FINAL only
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: WE25-final-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run/releases/
+          if-no-files-found: error
+          retention-days: 30

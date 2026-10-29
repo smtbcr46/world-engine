@@ -1,0 +1,18 @@
+test_changed_source_blocks_final (test_tooling.FinalGate.test_changed_source_blocks_final) ... ok
+test_complete_fixture_gate (test_tooling.FinalGate.test_complete_fixture_gate) ... ok
+test_disabled_sandbox_blocks_final (test_tooling.FinalGate.test_disabled_sandbox_blocks_final) ... ok
+test_failed_test_stage_blocks_final (test_tooling.FinalGate.test_failed_test_stage_blocks_final) ... ok
+test_missing_browser_check_blocks_final (test_tooling.FinalGate.test_missing_browser_check_blocks_final) ... ok
+test_missing_screenshot_blocks_final (test_tooling.FinalGate.test_missing_screenshot_blocks_final) ... ok
+test_absolute_path_rejected (test_tooling.MergeSafety.test_absolute_path_rejected) ... ok
+test_archive_roundtrip_includes_historical_manifests (test_tooling.MergeSafety.test_archive_roundtrip_includes_historical_manifests) ... ok
+test_baseline_never_overwrites_checkpoint (test_tooling.MergeSafety.test_baseline_never_overwrites_checkpoint) ... ok
+test_case_collision_rejected (test_tooling.MergeSafety.test_case_collision_rejected) ... ok
+test_parent_traversal_rejected (test_tooling.MergeSafety.test_parent_traversal_rejected) ... ok
+test_symlink_rejected (test_tooling.MergeSafety.test_symlink_rejected) ... ok
+test_windows_path_rejected (test_tooling.MergeSafety.test_windows_path_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.011s
+
+OK

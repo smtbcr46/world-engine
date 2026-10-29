@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "khronos": "not run",
+  "assets": [
+    {
+      "id": "contemporary-residence",
+      "passed": true,
+      "embeddedImages": 9,
+      "lodTriangles": [
+        12476,
+        9948,
+        4004
+      ],
+      "method": "Independent Python structural checks; NOT Khronos"
+    },
+    {
+      "id": "traditional-townhouse",
+      "passed": true,
+      "embeddedImages": 9,
+      "lodTriangles": [
+        4090,
+        3070,
+        850
+      ],
+      "method": "Independent Python structural checks; NOT Khronos"
+    }
+  ]
+}
