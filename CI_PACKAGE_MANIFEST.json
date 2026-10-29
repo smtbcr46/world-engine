@@ -4,13 +4,13 @@
   "files": [
     {
       "path": ".github/workflows/we25-final.yml",
-      "bytes": 6715,
-      "sha256": "2d3288e7b343bfefd7bc3587d0ec0ef161a29fa75e8945969a6c4544a21a1847"
+      "bytes": 7024,
+      "sha256": "933aef948167dc658c0506419d10b41cb4934ec8db60921fc4f03a207fe8ed4f"
     },
     {
       "path": "GITHUB_SETUP_TR.md",
-      "bytes": 9648,
-      "sha256": "06473e40bf7c553d078531e0475cf6c76ddeb38ef8bf9a8ee9145f1e86e6b935"
+      "bytes": 10757,
+      "sha256": "153a598642664b0535dfdbdc07e0decfe1b0fef84fa1fe9cec39a8187d9300a9"
     },
     {
       "path": "LOCAL_GLB_STRUCTURAL.json",
@@ -92,5 +92,12 @@
   "originalCiPackageUnmodified": true,
   "diagnosticReporting": true,
   "browserDiagnosticReporting": true,
-  "ciOnlyGltfUrlAssertionFix": true
+  "ciOnlyGltfUrlAssertionFix": true,
+  "chromiumSandboxCapabilityFix": {
+    "testedOnGithub": false,
+    "failedRun": 40937774014,
+    "reason": "Chromium sys_chroot failed under --cap-drop=ALL",
+    "capabilities": "--cap-drop=ALL --cap-add=SYS_CHROOT",
+    "sandboxPreserved": true
+  }
 }

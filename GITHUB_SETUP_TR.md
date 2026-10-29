@@ -14,13 +14,19 @@
 3. Actions kullanımını ve resmî `actions/checkout` / `actions/upload-artifact` eylemlerini depo/kurum ayarlarında etkinleştirin. Workflow yalnız `contents: read` ister. Aynı depodaki özel Release'i indirmek için otomatik `GITHUB_TOKEN` kullanılır; PAT veya ek secret gerekmez. Token yalnız host indirme adımlarına verilir, Docker'a aktarılmaz. Kaynakları başka depoya koyarsanız bu paketin erişim modeli geçerli değildir; varsayılan akış aynı özel depodur.
 4. Actions → **WE-02.5 Final validation** → **Run workflow** → `source_release_tag=we25-ci-inputs` seçin. Bu bir altyapı başlatma adımıdır; kullanıcıdan manuel yazılım testi veya görsel onay istenmez. Uygulama kabul testleri otomatik koşar.
 
+## Üçüncü CI çalışması (40937774014) ve Chromium sandbox düzeltmesi
+
+Üçüncü çalışmada kaynak/hash, Docker imajı, npm ci, TypeScript, 416/416 Node testi, production/QA build, bağımsız GLB ve expected kontrolleri başarılı oldu. Chromium daha sayfa açamadan `sys_chroot("/proc/self/fdinfo/") == 0` kontrolünde durdu; görsel doğrulama ve FINAL yapılmadı.
+
+Resmî Playwright seccomp profili `chroot` sistem çağrısına yalnız `CAP_SYS_CHROOT` etkinse izin verir. Önceki `--cap-drop=ALL` yapılandırması bu tek gerekli capability'yi de kaldırmıştı. CI artık `--cap-drop=ALL --cap-add=SYS_CHROOT` kullanır. `chromiumSandbox:true`, resmî seccomp profili, `no-new-privileges`, non-root kullanıcı, `--pids-limit`, diğer capability'lerin bırakılması ve `SYS_ADMIN` yasağı korunmuştur. Bu, Chromium sandbox'unu kapatmaz; yalnız ona gerekli dar yetkiyi sağlar. Yeni yapılandırma henüz GitHub'da çalıştırılıp doğrulanmadı.
+
 ## Yürütme ve izolasyon
 
 GitHub-hosted Ubuntu 22.04 runner Docker'ı çalıştırır. Yerel imaj varsa tekrar çekmez; yoksa yalnız `mcr.microsoft.com/playwright:v1.64.1-noble` imajını bir kez çeker. İmaj ID/digest'i kanıtlara yazılır. Etiket bulunamazsa başka sürüme geçmez. Playwright paket sürümü lock'ta ve çalışma zamanında tam 1.64.1 olmalıdır.
 
 Chromium ve sistem bağımlılıkları resmî imajdan gelir. `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` ve `/ms-playwright` kullanılır; `playwright install` çağrısı yoktur. İmajdaki yürütülebilir dosya yoksa test başarısız olur. Node/npm bağımlılıkları ayrı CI çalışma kopyasında normal `npm ci` ile kurulur. Mevcut geliştirme ortamındaki node_modules'a dokunulmaz.
 
-Tarayıcı root olmayan runner UID'siyle, `chromiumSandbox:true` ile başlar. Resmî Playwright deposunun aynı sürüm etiketindeki `utils/docker/seccomp_profile.json` profili kullanılır; indirilen profil hash'i kaydedilir. Bu, Playwright'ın sandbox için belgelediği namespace izinleri olan profildir. `--no-sandbox`, `seccomp=unconfined`, privileged, SYS_ADMIN, host IPC/network veya host Docker socket mount kullanılmaz. Host politikası namespace/sandbox kullanımını engellerse koşum açık hatayla durur; korumaları kapatan fallback yoktur. Profil indirilemezse de durur. MCR ve resmî profil erişiminin gerçek başarısı GitHub koşumunda belirlenir.
+Tarayıcı root olmayan runner UID'siyle, `chromiumSandbox:true` ile başlar. Resmî Playwright deposunun aynı sürüm etiketindeki `utils/docker/seccomp_profile.json` profili kullanılır; indirilen profil hash'i kaydedilir. Bu, Playwright'ın sandbox için belgelediği namespace izinleri olan profildir. `--no-sandbox`, `seccomp=unconfined`, privileged, SYS_ADMIN, host IPC/network veya host Docker socket mount kullanılmaz. Yalnız Chromium'un `chroot` sandbox işlemi için `CAP_SYS_CHROOT` açıkça eklenir; diğer tüm Linux capability'ler kaldırılır. Host politikası namespace/sandbox kullanımını engellerse koşum açık hatayla durur; korumaları kapatan fallback yoktur. Profil indirilemezse de durur. MCR ve resmî profil erişiminin gerçek başarısı GitHub koşumunda belirlenir.
 
 GPU'suz CI için `--use-angle=swiftshader` ve Chromium'un yazılımsal WebGL'e açık katılım bayrağı `--enable-unsafe-swiftshader` açıkça kullanılır. Bunlar browser sandbox'ını kapatmaz; `chromiumSandbox:true` korunur. Yalnız doğrulanmış yerel uygulama test edilir. İstenen ve ölçülen renderer raporda bulunur; bu koşum fiziksel GPU performans testi değildir.
 

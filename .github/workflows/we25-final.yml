@@ -61,6 +61,7 @@ jobs:
           docker image inspect "$image" > bootstrap-evidence/image.json
           # Official Playwright seccomp profile; exact same version as the image/package.
           # No unconfined profile, privileged mode, host IPC, host network, or SYS_ADMIN.
+          # The isolated browser receives only CAP_SYS_CHROOT to satisfy the official seccomp chroot gate.
           gh api -H 'Accept: application/vnd.github.raw+json' \
             'repos/microsoft/playwright/contents/utils/docker/seccomp_profile.json?ref=v1.64.1' \
             > bootstrap-evidence/seccomp_profile.json
@@ -68,6 +69,7 @@ jobs:
           import json
           p=json.load(open('bootstrap-evidence/seccomp_profile.json'))
           assert p['defaultAction'] != 'SCMP_ACT_ALLOW' and p['syscalls']
+          assert any('chroot' in s.get('names',[]) and 'CAP_SYS_CHROOT' in s.get('includes',{}).get('caps',[]) for s in p['syscalls']), 'Official profile lacks CAP_SYS_CHROOT gate'
           PY
           sha256sum bootstrap-evidence/seccomp_profile.json > bootstrap-evidence/seccomp.sha256
       - name: Validate in preinstalled Chromium image and package only on success
@@ -77,7 +79,7 @@ jobs:
           mkdir -p run/evidence run/home
           cp bootstrap-evidence/* run/evidence/
           docker run --rm --init --user "$(id -u):$(id -g)" \
-            --cap-drop=ALL --security-opt=no-new-privileges \
+            --cap-drop=ALL --cap-add=SYS_CHROOT --security-opt=no-new-privileges \
             --security-opt "seccomp=$GITHUB_WORKSPACE/bootstrap-evidence/seccomp_profile.json" \
             --shm-size=2g --pids-limit=512 \
             --mount "type=bind,src=$GITHUB_WORKSPACE/ci,dst=/ci,readonly" \
