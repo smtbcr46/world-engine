@@ -101,6 +101,29 @@ jobs:
           else
             echo 'No node-tests.log found. Inspect bootstrap and container logs.'
           fi
+      - name: Show Chromium failure diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          if test -f run/evidence/browser.log; then
+            echo '=== Browser test execution log (last 100 lines) ==='
+            tail -n 100 run/evidence/browser.log
+          fi
+          if test -f run/evidence/browser.json; then
+            python3 - <<'PY'
+          import json
+          with open('run/evidence/browser.json') as f:
+              b=json.load(f)
+          print('=== Chromium diagnostic report ===')
+          print('Completed browser checks:', b.get('checks',[]))
+          print('Failure stack:', b.get('failure','none'))
+          print('Browser environment:', b.get('environment',{}))
+          print('Page errors:', b.get('errors',[])[:10])
+          print('Asset states at failure:', b.get('assetsAtFailure',[]))
+          PY
+          else
+            echo 'No browser.json found: check browser.log and launch prerequisites.'
+          fi
       - name: Publish validation summary
         if: always()
         env:
