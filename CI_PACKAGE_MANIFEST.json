@@ -4,8 +4,8 @@
   "files": [
     {
       "path": ".github/workflows/we25-final.yml",
-      "bytes": 5145,
-      "sha256": "857d4981af384403bad28bdb7d1c1153941034d81968a5210e3c56ad4da80392"
+      "bytes": 5737,
+      "sha256": "5561b11db39ff4f084dbc00ae4eddcc6b96d06c532ce12bdf87e4286f72a104e"
     },
     {
       "path": "GITHUB_SETUP_TR.md",
@@ -88,6 +88,7 @@
       "sha256": "25c87b494244fbf72f03d06e039ad8cf70fae6689c3a131648d18ca4e3745404"
     }
   ],
-  "repositoryAdaptation": "Two original ZIP assets remain in private Release; two hash-pinned verification reports are read from reference-inputs/",
-  "originalCiPackageUnmodified": true
+  "repositoryAdaptation": "Two original ZIP assets remain in private Release; two hash-pinned reports are read from reference-inputs/; failure logs printed in Actions without changing test gates",
+  "originalCiPackageUnmodified": true,
+  "diagnosticReporting": true
 }
