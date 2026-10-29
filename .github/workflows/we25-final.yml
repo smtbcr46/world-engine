@@ -89,6 +89,18 @@ jobs:
             --workdir /output/work \
             mcr.microsoft.com/playwright:v1.64.1-noble \
             node /ci/run.cjs 2>&1 | tee bootstrap-evidence/container.log
+      - name: Show failed Node test diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          if test -f run/evidence/node-tests.log; then
+            echo '=== Failed tests and Node test summary ==='
+            grep -n -E '(^not ok |^# fail|^# tests|^# pass|^# skip|AssertionError|Error:|✖|✗)' run/evidence/node-tests.log | tail -n 100 || true
+            echo '=== Last 160 lines of Node test log ==='
+            tail -n 160 run/evidence/node-tests.log
+          else
+            echo 'No node-tests.log found. Inspect bootstrap and container logs.'
+          fi
       - name: Publish validation summary
         if: always()
         env:
