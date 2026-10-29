@@ -97,7 +97,7 @@ function instrument(p){
    report.gltf=await page.evaluate(ids=>ids.map(id=>{
     const a=window.__WE.assets.entries.get(id),lods=[];a.root.traverse(o=>{if(o.isLOD)lods.push(o.levels.map(l=>({distance:l.distance,name:l.object.name})));});return{id,state:a.state,error:a.error,loadMilliseconds:a.loadMilliseconds,lods};
    }),newIds);
-   for(const a of report.gltf){assert.equal(a.state,'ready');assert(!a.error);assert(a.loadMilliseconds>=0);assert(a.lods.length>0);assert(a.lods.every(l=>l.length===3));assert(report.requests.some(r=>r.url().endsWith('/'+a.id+'.glb')&&r.status===200));}
+   for(const a of report.gltf){assert.equal(a.state,'ready');assert(!a.error);assert(a.loadMilliseconds>=0);assert(a.lods.length>0);assert(a.lods.every(l=>l.length===3));assert(report.requests.some(r=>r.url.endsWith('/'+a.id+'.glb')&&r.status===200));}
   });
   await check('pbr',async()=>{
    report.pbr=await page.evaluate(ids=>ids.map(id=>{
