@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       source_release_tag:
-        description: Same private repository Release tag containing all four pinned inputs
+        description: Private Release tag containing the two hash-pinned ZIP files
         required: true
         type: string
 permissions:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Fetch hash-pinned inputs from private Release
+      - name: Fetch pinned ZIPs from Release and reports from repository
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_TAG: ${{ inputs.source_release_tag }}
@@ -32,11 +32,20 @@ jobs:
           mkdir -p inputs bootstrap-evidence
           test "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = true
           python3 - <<'PY' 2>&1 | tee bootstrap-evidence/download.log
-          import os,re,subprocess,json
+          import os,re,subprocess,json,shutil,pathlib
           tag=os.environ['SOURCE_TAG']
           if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]{0,127}',tag): raise ValueError('Invalid tag')
+          reports={'WE25_VALIDATION_REPORT.md','WE25_DOCKER_RECOVERY_HANDOVER_v2.5.3.md'}
           for item in json.load(open('ci/inputs.json'))['files']:
-              subprocess.run(['gh','release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],'--pattern',item['name'],'--dir','inputs'],check=True)
+              name=item['name']
+              if name in reports:
+                  src=pathlib.Path('reference-inputs')/name
+                  if not src.is_file(): raise FileNotFoundError(src)
+                  shutil.copyfile(src,pathlib.Path('inputs')/name)
+                  print('Copied pinned report from repository:',name)
+              else:
+                  subprocess.run(['gh','release','download',tag,'--repo',os.environ['GITHUB_REPOSITORY'],'--pattern',name,'--dir','inputs'],check=True)
+          # ci/merge.py verifies SHA-256 and exact size of all four inputs.
           PY
           python3 ci/merge.py inputs run 2>&1 | tee bootstrap-evidence/merge.log
       - name: Resolve official image and sandbox profile

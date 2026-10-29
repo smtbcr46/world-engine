@@ -1,20 +1,18 @@
 # WE-02.5 GitHub Actions CI kurulumu — v2.5.4
 
-**Bu paket GitHub Actions üzerinde çalıştırılmadı.** Gerçek Chromium sonucu, ekran görüntüsü veya FINAL sürüm bu teslimatta yoktur. Yerel doğrulamalar yalnız CI araçlarına aittir. Uygulama kaynakları, GLB'ler ve lock dosyası değiştirilmedi.
+**CI dosyaları özel GitHub deposuna kuruldu; GitHub Actions henüz çalıştırılmadı.** Gerçek Chromium sonucu, ekran görüntüsü veya FINAL sürüm bu teslimatta yoktur. Yerel doğrulamalar yalnız CI araçlarına aittir. Uygulama kaynakları, GLB'ler ve lock dosyası değiştirilmedi.
 
 ## Kurulum
 
-1. Özel bir GitHub deposu açın veya yalnız bu doğrulama için ayrılmış mevcut özel depoyu kullanın. ZIP içeriğini depo köküne ekleyin; `.github/workflows/we25-final.yml` ve `ci/` aynı kökte olmalıdır. ZIP'i yalnız tek dosya olarak depoya koymak workflow'u kurmaz. Bu paket depoya otomatik gönderilmedi ve workflow tetiklenmedi.
-2. Aynı özel depoda örneğin `we25-inputs` etiketli bir GitHub Release oluşturun. Aşağıdaki dört dosyayı **baytlarını ve adlarını değiştirmeden** Release asset olarak ekleyin:
+1. Özel bir GitHub deposu açın veya yalnız bu doğrulama için ayrılmış mevcut özel depoyu kullanın. ZIP içeriğini depo köküne ekleyin; `.github/workflows/we25-final.yml` ve `ci/` aynı kökte olmalıdır. ZIP'i yalnız tek dosya olarak depoya koymak workflow'u kurmaz. Dosyalar GitHub deposuna eklendi, ancak workflow henüz tetiklenmedi.
+2. Aynı özel depoda `we25-ci-inputs` etiketli GitHub Release zaten oluşturuldu. Yalnız aşağıdaki iki büyük ZIP Release asset olarak gereklidir:
 
    - `WORLD-ENGINE_WE-02.4_STREETSCAPE-RENDER-OPTIMIZATION_v2.4.0.zip`
    - `WORLD-ENGINE_WE-02.5_VALIDATION-CHECKPOINT_NOT-FINAL.zip`
-   - `WE25_VALIDATION_REPORT.md`
-   - `WE25_DOCKER_RECOVERY_HANDOVER_v2.5.3.md`
 
-   İki küçük rapor `reference-inputs/` içinde aynen bulunur. Büyük ZIP'ler küçük CI paketine dahil değildir; önceki doğrulanmış teslimatları kullanın. Adında `(1)` bulunan bir kopya aynı baytları içeriyorsa yalnız dosya adını yukarıdaki asıl ada çevirin; yeniden ZIP'lemeyin. Beklenen boyut ve SHA-256 değerleri `ci/inputs.json` içinde sabittir. Hash uyuşmazlığında pipeline durur; doğrulamayı geçmek için hash listesini rastgele değiştirmeyin.
+   İki küçük rapor `reference-inputs/` içinde zaten GitHub kod deposundadır; Release'e yüklenmeleri gerekmez. Workflow bunları bu klasörden alır; `ci/merge.py` bütün dört girdinin SHA-256 ve boyutlarını kontrol eder. Büyük ZIP'ler küçük CI paketine dahil değildir; önceki doğrulanmış teslimatları kullanın. Adında `(1)` bulunan bir kopya aynı baytları içeriyorsa yalnız dosya adını yukarıdaki asıl ada çevirin; yeniden ZIP'lemeyin. Beklenen boyut ve SHA-256 değerleri `ci/inputs.json` içinde sabittir. Hash uyuşmazlığında pipeline durur; doğrulamayı geçmek için hash listesini rastgele değiştirmeyin.
 3. Actions kullanımını ve resmî `actions/checkout` / `actions/upload-artifact` eylemlerini depo/kurum ayarlarında etkinleştirin. Workflow yalnız `contents: read` ister. Aynı depodaki özel Release'i indirmek için otomatik `GITHUB_TOKEN` kullanılır; PAT veya ek secret gerekmez. Token yalnız host indirme adımlarına verilir, Docker'a aktarılmaz. Kaynakları başka depoya koyarsanız bu paketin erişim modeli geçerli değildir; varsayılan akış aynı özel depodur.
-4. Actions → **WE-02.5 Final validation** → **Run workflow** → `source_release_tag=we25-inputs` seçin. Bu bir altyapı başlatma adımıdır; kullanıcıdan manuel yazılım testi veya görsel onay istenmez. Uygulama kabul testleri otomatik koşar.
+4. Actions → **WE-02.5 Final validation** → **Run workflow** → `source_release_tag=we25-ci-inputs` seçin. Bu bir altyapı başlatma adımıdır; kullanıcıdan manuel yazılım testi veya görsel onay istenmez. Uygulama kabul testleri otomatik koşar.
 
 ## Yürütme ve izolasyon
 

@@ -4,13 +4,13 @@
   "files": [
     {
       "path": ".github/workflows/we25-final.yml",
-      "bytes": 4612,
-      "sha256": "e833d20e686452ad87f954b6a7eddf9e0365136aa0426beff030e266928ba391"
+      "bytes": 5145,
+      "sha256": "857d4981af384403bad28bdb7d1c1153941034d81968a5210e3c56ad4da80392"
     },
     {
       "path": "GITHUB_SETUP_TR.md",
-      "bytes": 9559,
-      "sha256": "f7884c3ed0be532e1e88c6a330ee31732d45ff6c4e6c958f71689cabc154268d"
+      "bytes": 9648,
+      "sha256": "06473e40bf7c553d078531e0475cf6c76ddeb38ef8bf9a8ee9145f1e86e6b935"
     },
     {
       "path": "LOCAL_GLB_STRUCTURAL.json",
@@ -87,5 +87,7 @@
       "bytes": 4489,
       "sha256": "25c87b494244fbf72f03d06e039ad8cf70fae6689c3a131648d18ca4e3745404"
     }
-  ]
+  ],
+  "repositoryAdaptation": "Two original ZIP assets remain in private Release; two hash-pinned verification reports are read from reference-inputs/",
+  "originalCiPackageUnmodified": true
 }
