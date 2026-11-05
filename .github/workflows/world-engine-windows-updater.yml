@@ -34,7 +34,7 @@ jobs:
           whoami /all | Add-Content evidence/runtime.txt
       - name: Native CMD and Windows PowerShell filesystem acceptance
         run: |
-          & ./distribution/windows-updater/tests/Windows.Tests.ps1 -CoreRoot ./distribution/windows-updater -Evidence "$PWD/evidence" 2>&1 | Tee-Object evidence/windows-tests.log
+          & ./distribution/windows-updater/tests/Windows.Tests.ps1 -CoreRoot ./distribution/windows-updater -Evidence "$PWD/evidence" 2>&1 | Tee-Object "$env:GITHUB_WORKSPACE/evidence/windows-tests.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify mandatory acceptance result
         run: |

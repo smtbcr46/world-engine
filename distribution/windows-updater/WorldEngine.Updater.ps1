@@ -160,7 +160,7 @@ function Apply-WEFiles($c){
  try{
   $entries=@{}
   if($c.BaseZip){$zipStream=[WorldEngineUpdaterV1.IO]::Read($c.BaseZip);$zip=[IO.Compression.ZipArchive]::new($zipStream,[IO.Compression.ZipArchiveMode]::Read,$true)
-   foreach($e in $zip.Entries){if(!$e.Name){continue};Assert-WERel $e.FullName;if($entries.ContainsKey($e.FullName)){throw 'Kaynak ZIP isim cakismasi.'};if((($e.ExternalAttributes -shr 16) -band 61440) -eq 40960){throw 'Kaynak ZIP symlink reddedildi.'};$entries[$e.FullName]=$e}
+   foreach($e in $zip.Entries){$name=$e.FullName.Replace('\','/');if($name.EndsWith('/')){Assert-WERel $name.TrimEnd('/');continue};Assert-WERel $name;if($entries.ContainsKey($name)){throw 'Kaynak ZIP isim cakismasi.'};if((($e.ExternalAttributes -shr 16) -band 61440) -eq 40960){throw 'Kaynak ZIP symlink reddedildi.'};$entries[$name]=$e}
   }
   foreach($r in $c.Manifest.target.files){$to=[WorldEngineUpdaterV1.IO]::Join($c.Data,$r.path)
    if($r.origin -eq 'payload'){$from=[WorldEngineUpdaterV1.IO]::Join($c.Package,('payload/'+$r.sha256));Assert-WEFile $from $r;[WorldEngineUpdaterV1.IO]::Copy($from,$to)}
@@ -224,6 +224,7 @@ function New-WEContext([string]$package,[string]$engine){
  return @{Phase='BOOTSTRAP';Log=$log;Journal=$null;Transaction=$null;Control=$null;Data=$null;Lock=$null;ManifestHash=$null;Manifest=$null;Expected=@{};Package=[WorldEngineUpdaterV1.IO]::Full($package);EnginePath=$engine;BaseFolder=$null;BaseZip=$null;OutputParent=$null;ConfigPath=$null}
 }
 function Invoke-WorldEngineUpdate([string]$Package,[string]$Config,[string]$Folder,[string]$Zip,[string]$Output,[string]$Recovery,[bool]$Interactive=$true,[string]$Engine){
+ $savedLocation=(Get-Location).Path;$savedCwd=[Environment]::CurrentDirectory
  $c=New-WEContext $Package $Engine;$recoveryLock=$null;$result=$null
  try{
   Write-WEEvent $c ('Motor 1.0.0 | gunluk='+$c.Log)
@@ -247,7 +248,7 @@ function Invoke-WorldEngineUpdate([string]$Package,[string]$Config,[string]$Fold
   $codes=@{BOOTSTRAP=10;BASE_VERIFY=20;DELTA_VERIFY=21;STAGING=30;FILE_APPLY=31;HASH_VERIFY=40;PUBLISH=50;FINAL_VERIFY=51}
   $message=$_.Exception.ToString();try{Write-WEEvent $c $message 'ERROR';if($c.Control){Write-WEEvent $c ('Yarim islem korundu; kurulum degildir: '+$c.Control) 'ERROR'}}catch{Write-Host $message;Write-Host 'Gunluk yazilamadi.'}
   $result=@{success=$false;exitCode=$codes[$c.Phase];phase=$c.Phase;error=$message;log=$c.Log;transaction=$c.Control;manifest=$c.ManifestHash}
- }finally{if($c.Lock){$c.Lock.Dispose()};if($recoveryLock){$recoveryLock.Dispose()}}
+ }finally{if($c.Lock){$c.Lock.Dispose()};if($recoveryLock){$recoveryLock.Dispose()};if([WorldEngineUpdaterV1.IO]::IsDirectory($savedLocation)){Set-Location -LiteralPath $savedLocation};if([WorldEngineUpdaterV1.IO]::IsDirectory($savedCwd)){[Environment]::CurrentDirectory=$savedCwd}}
  return $result
 }
 # Dot-sourcing imports the identical production functions for native Windows tests; no mock publication engine.

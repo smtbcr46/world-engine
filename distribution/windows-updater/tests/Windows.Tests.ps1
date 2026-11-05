@@ -9,7 +9,7 @@ $results=New-Object System.Collections.Generic.List[object]
 $testRoot=Join-Path ([IO.Path]::GetTempPath()) ('WE_UPDATER_NATIVE_'+[guid]::NewGuid().ToString('N'));[WorldEngineUpdaterV1.IO]::NewDirectory($testRoot)
 $held=@()
 function Check($condition,[string]$message){if(!$condition){throw $message}}
-function Case([string]$name,[scriptblock]$body){try{&$body;$results.Add(@{name=$name;status='PASS'})}catch{$results.Add(@{name=$name;status='FAIL';error=$_.Exception.ToString();stack=$_.ScriptStackTrace});Write-Host ($name+': '+$_.Exception.ToString()) -ForegroundColor Red}}
+function Case([string]$name,[scriptblock]$body){$location=(Get-Location).Path;$cwd=[Environment]::CurrentDirectory;try{&$body;$results.Add(@{name=$name;status='PASS'})}catch{$results.Add(@{name=$name;status='FAIL';error=$_.Exception.ToString();stack=$_.ScriptStackTrace});Write-Host ($name+': '+$_.Exception.ToString()) -ForegroundColor Red}finally{Set-Location -LiteralPath $location;[Environment]::CurrentDirectory=$cwd}}
 function WriteJSON([string]$p,$o){[WorldEngineUpdaterV1.IO]::WriteNew($p,(ConvertTo-Json -InputObject $o -Depth 30))}
 function NewFixture([int]$ExtraFiles=0){
  $root=[WorldEngineUpdaterV1.IO]::Join($testRoot,[guid]::NewGuid().ToString('N'));[WorldEngineUpdaterV1.IO]::NewDirectory($root)
@@ -18,6 +18,7 @@ function NewFixture([int]$ExtraFiles=0){
  [WorldEngineUpdaterV1.IO]::WriteNew([WorldEngineUpdaterV1.IO]::Join($base,'src/state.json'),'{"old":true}')
  [WorldEngineUpdaterV1.IO]::WriteNew([WorldEngineUpdaterV1.IO]::Join($base,'public/model.glb'),'PRESERVED TEST MODEL BYTES')
  foreach($n in @('Kur.cmd','Baslat.cmd','WE30_NodeCheck.cjs')){[WorldEngineUpdaterV1.IO]::Copy((Join-Path $CoreRoot ('reference-launchers/'+$n)),[WorldEngineUpdaterV1.IO]::Join($base,$n))}
+ [WorldEngineUpdaterV1.IO]::WriteNew([WorldEngineUpdaterV1.IO]::Join($base,'package.json'),'{"name":"launcher-preflight-fixture","private":true}')
  $source=@();foreach($path in [WorldEngineUpdaterV1.IO]::Files($base)){$source+=@{path=$path.Substring($base.Length+1).Replace('\','/');bytes=[WorldEngineUpdaterV1.IO]::Length($path);sha256=Get-WEHash $path}}
  $zip=[WorldEngineUpdaterV1.IO]::Join($root,'base.zip');[IO.Compression.ZipFile]::CreateFromDirectory($base,$zip)
  [WorldEngineUpdaterV1.IO]::NewDirectory([WorldEngineUpdaterV1.IO]::Join($pkg,'payload'))
@@ -79,7 +80,8 @@ Case 'mid-apply-process-kill-and-rerun-preserves-stage-and-source' {
  while(!$p.HasExited -and [DateTime]::UtcNow -lt $deadline){foreach($dir in [WorldEngineUpdaterV1.IO]::Children($f.Output)){if($dir.Directory -and $dir.Name -like 'WE_UPDATER_INCOMPLETE_*'){$j=[WorldEngineUpdaterV1.IO]::Join($dir.Path,'journal.jsonl');if([WorldEngineUpdaterV1.IO]::Exists($j)){try{$txt=[WorldEngineUpdaterV1.IO]::ReadText($j);if($txt -match 'FILE_APPLY'){$p.Kill();$p.WaitForExit();$interrupted=$true;break}}catch{}}}};if($interrupted){break};Start-Sleep -Milliseconds 10}
  if(!$p.HasExited){$p.Kill();$p.WaitForExit()};$p.Dispose();Check $interrupted 'Process interruption was not exercised';Check (![WorldEngineUpdaterV1.IO]::Exists($result)) 'interrupted process reported completion';$before=@([WorldEngineUpdaterV1.IO]::Children($f.Output)|Where-Object {$_.Directory -and $_.Name -like 'WE_UPDATER_INCOMPLETE_*'});Check ($before.Count -gt 0) 'no preserved transaction';$r=RunUpdate $f;Check $r.success 'rerun after interruption failed';foreach($d in $before){Check ([WorldEngineUpdaterV1.IO]::IsDirectory($d.Path)) 'interrupted directory deleted'};CheckSource $f
 }
-$report=@{platform='Windows';engine='1.0.0';powershell=$PSVersionTable.PSVersion.ToString();os=[Environment]::OSVersion.ToString();nativeTestsExecuted=$true;root=$testRoot;tests=@($results.ToArray());passed=@($results|Where-Object {$_.status -eq 'PASS'}).Count;failed=@($results|Where-Object {$_.status -eq 'FAIL'}).Count;WindowsQAAccepted=(@($results|Where-Object {$_.status -eq 'FAIL'}).Count -eq 0)}
+$report=@{platform='Windows';engine='1.0.0';engineSha256=(Get-WEHash $engine);powershell=$PSVersionTable.PSVersion.ToString();os=[Environment]::OSVersion.ToString();nativeTestsExecuted=$true;root=$testRoot;tests=@($results.ToArray());passed=@($results|Where-Object {$_.status -eq 'PASS'}).Count;failed=@($results|Where-Object {$_.status -eq 'FAIL'}).Count;WindowsQAAccepted=(@($results|Where-Object {$_.status -eq 'FAIL'}).Count -eq 0)}
 [IO.File]::WriteAllText((Join-Path $Evidence 'windows-results.json'),(ConvertTo-Json -Depth 12 -InputObject $report),[Text.UTF8Encoding]::new($false))
+Write-Host ('WE_NATIVE_RESULT_JSON='+(ConvertTo-Json -Compress -Depth 15 -InputObject $report))
 $report.tests|Format-Table name,status -AutoSize
 if($report.failed -gt 0){exit 1};exit 0
