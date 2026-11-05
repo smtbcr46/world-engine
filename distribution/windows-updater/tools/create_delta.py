@@ -7,16 +7,20 @@ def safe(n):
  for p in n.split('/'):
   if p in ('','.','..')or p.endswith(('.',' '))or len(p)>255 or re.match(r'(?i)^(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\.|$)',p):raise ValueError('unsafe component '+p)
 def inventory(p):
- z=zipfile.ZipFile(p);assert z.testzip()is None;rows={};seen=set()
- for i in z.infolist():
-  if i.is_dir():continue
-  safe(i.filename)
-  if i.filename.casefold()in seen:raise ValueError('case collision')
-  seen.add(i.filename.casefold())
-  if((i.external_attr>>16)&0o170000)==0o120000:raise ValueError('symlink')
-  if 'node_modules'in PurePosixPath(i.filename).parts:raise ValueError('RC must not contain node_modules')
-  b=z.read(i);rows[i.filename]={'bytes':len(b),'sha256':H(b)}
- return z,rows
+ z=zipfile.ZipFile(p)
+ try:
+  assert z.testzip()is None;rows={};seen=set()
+  for i in z.infolist():
+   if i.is_dir():continue
+   safe(i.filename)
+   if i.filename.casefold()in seen:raise ValueError('case collision')
+   seen.add(i.filename.casefold())
+   if((i.external_attr>>16)&0o170000)==0o120000:raise ValueError('symlink')
+   if 'node_modules'in PurePosixPath(i.filename).parts:raise ValueError('RC must not contain node_modules')
+   b=z.read(i);rows[i.filename]={'bytes':len(b),'sha256':H(b)}
+  return z,rows
+ except BaseException:
+  z.close();raise
 
 def create(base,target,out,core,release,directory,windows_evidence=None,allow_candidate=False):
  safe(directory)
@@ -26,7 +30,7 @@ def create(base,target,out,core,release,directory,windows_evidence=None,allow_ca
   evidence=json.loads(Path(windows_evidence).read_bytes())if windows_evidence else{}
   if not(evidence.get('nativeTestsExecuted')and evidence.get('WindowsQAAccepted')and evidence.get('engineSha256')==eh and evidence.get('failed')==0):raise ValueError('Matching real native Windows evidence required. Use --allow-unverified-candidate only for clearly labelled engineering candidates.')
  if out.exists():raise FileExistsError('Output must be a new directory')
- bz,b=inventory(base);tz,t=inventory(target)
+ bz,b=inventory(base);bz.close();tz,t=inventory(target)
  try:
   out.mkdir(parents=True);(out/'payload').mkdir()
   same={n for n in b.keys()&t.keys()if b[n]==t[n]};rows=[]
