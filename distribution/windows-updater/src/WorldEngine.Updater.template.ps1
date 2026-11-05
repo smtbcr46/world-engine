@@ -69,6 +69,7 @@ function Read-WEManifest($c,[string]$config){
  }
  $c.Manifest=ConvertFrom-Json ([WorldEngineUpdaterV1.IO]::ReadText($c.ManifestPath));$m=$c.Manifest
  if($m.schemaVersion -ne 1 -or $m.engineMajor -ne 1 -or $m.releaseId -notmatch '^[A-Za-z0-9._-]{1,100}$'){throw 'Gecersiz manifest semasi/surum kimligi.'}
+ Assert-WERel $m.target.directoryName
  if($m.target.directoryName -notmatch '^[A-Za-z0-9._-]{1,100}$'){throw 'Gecersiz hedef klasor adi.'}
  if($m.target.files.Count -lt 1){throw 'Bos hedef manifesti.'}
  $c.Expected=@{};$sourceNames=@{}

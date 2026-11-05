@@ -56,6 +56,7 @@ public static class WETestNative {
  public static bool IsAdmin(){return new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);}
 }
 '@ -ReferencedAssemblies @('System.dll')
+Case 'reserved-target-directory-rejected-before-output' {$f=NewFixture;$f.Manifest.target.directoryName='CON';$p=[WorldEngineUpdaterV1.IO]::Join($f.Package,'update-manifest.json');[WorldEngineUpdaterV1.IO]::DeleteOwnFile($p);WriteJSON $p $f.Manifest;$e=ConvertFrom-Json ([WorldEngineUpdaterV1.IO]::ReadText($f.Config));$e.manifestSha256=Get-WEHash $p;[WorldEngineUpdaterV1.IO]::DeleteOwnFile($f.Config);WriteJSON $f.Config $e;$r=RunUpdate $f;Check (!$r.success -and $r.exitCode -eq 10) 'reserved target name accepted';CheckSource $f}
 Case 'clean-folder-and-all-target-hashes' {$f=NewFixture;$r=RunUpdate $f;Check $r.success 'folder update failed';$c=New-WEContext $f.Package $engine;Read-WEManifest $c $f.Config;Assert-WETree $c $r.path;CheckSource $f}
 Case 'clean-canonical-zip' {$f=NewFixture;$r=Invoke-WorldEngineUpdate $f.Package $f.Config '' $f.Zip $f.Output '' $false $engine;Check $r.success 'zip update failed';Assert-WEFile $f.Zip $f.Manifest.source.archive;CheckSource $f}
 Case 'hotfixed-launchers-preserved' {$f=NewFixture;$r=RunUpdate $f;Check $r.success 'update failed';foreach($n in @('Kur.cmd','Baslat.cmd','WE30_NodeCheck.cjs')){Check ((Get-WEHash ([WorldEngineUpdaterV1.IO]::Join($f.Base,$n))) -eq (Get-WEHash ([WorldEngineUpdaterV1.IO]::Join($r.path,$n)))) ('launcher changed '+$n)}}
