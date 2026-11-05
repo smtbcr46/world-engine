@@ -170,11 +170,13 @@ function Invoke-WorldEngineUpdate([string]$Package,[string]$Config,[string]$Fold
   if($Output){$preferred=[WorldEngineUpdaterV1.IO]::Full($Output)}
   Test-WEBase $c
   Test-WEPayload $c
+  Set-WEPhase $c 'STAGING'
+  if($c.BaseFolder -and ([string]::Equals($preferred,$c.BaseFolder,[StringComparison]::OrdinalIgnoreCase) -or $preferred.StartsWith($c.BaseFolder+'\',[StringComparison]::OrdinalIgnoreCase))){throw 'Hedef eski kaynak klasorunun icinde olamaz; kaynak korunuyor.'}
   $c.OutputParent=Get-WEParent $c $preferred
   $found=$null
   if($Recovery){$data=[WorldEngineUpdaterV1.IO]::Full($Recovery);Assert-WETree $c $data;$found=@{Data=$data;Lock=$null;Control=$null}}
   else{try{$found=Find-WERecovery $c $preferred}catch{Write-WEEvent $c ('Kurtarma taramasi yapilamadi: '+$_.Exception.Message) 'WARNING'}}
-  Set-WEPhase $c 'STAGING';New-WETransaction $c $c.OutputParent
+  New-WETransaction $c $c.OutputParent
   if($found){$recoveryLock=$found.Lock;Write-WEEvent $c ('Dogrulanmis kurtarma kopyalanacak: '+$found.Data);Set-WEPhase $c 'HASH_VERIFY';Assert-WETree $c $found.Data;$dest=Publish-WE $c $found.Data -PreserveSource}
   else{Apply-WEFiles $c;Set-WEPhase $c 'HASH_VERIFY';Assert-WETree $c $c.Data;$dest=Publish-WE $c $c.Data}
   Write-WEEvent $c ('BASARILI: '+$dest+' | dosya='+$c.Manifest.target.files.Count)
