@@ -37,9 +37,12 @@ jobs:
           & ./distribution/windows-updater/tests/Windows.Tests.ps1 -CoreRoot ./distribution/windows-updater -Evidence "$PWD/evidence" 2>&1 | Tee-Object "$env:GITHUB_WORKSPACE/evidence/windows-tests.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Release packager negative and preservation tests
+        shell: cmd
         run: |
-          python ./distribution/windows-updater/tests/test_release_tools.py 2>&1 | Tee-Object "$env:GITHUB_WORKSPACE/evidence/release-tools-tests.log"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ./distribution/windows-updater/tests/test_release_tools.py > "%GITHUB_WORKSPACE%\evidence\release-tools-tests.log" 2>&1
+          set "PACKAGER_RESULT=%ERRORLEVEL%"
+          type "%GITHUB_WORKSPACE%\evidence\release-tools-tests.log"
+          exit /b %PACKAGER_RESULT%
       - name: Verify mandatory acceptance result
         run: |
           $r=Get-Content evidence/windows-results.json -Raw | ConvertFrom-Json
